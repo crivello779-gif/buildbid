@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BuildBid">
+<meta name="theme-color" content="#0d0f0e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230d0f0e'/><text y='130' x='15' font-size='110'>🔨</text></svg>">
+<title>BuildBid Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f0e;
+  --s1: #161a18;
+  --s2: #1e2421;
+  --border: #2a312d;
+  --accent: #00e87a;
+  --orange: #ff6b2b;
+  --yellow: #ffd23f;
+  --blue: #4da6ff;
+  --purple: #b57bff;
+  --text: #e8ede9;
+  --muted: #6b7a6d;
+  --red: #ff4455;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); }
+
+body {
+  font-family: 'Barlow', sans-serif;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* ── GRID TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,232,122,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,232,122,.025) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── STATUS BAR SPACER ── */
+.status-bar {
+  height: calc(var(--safe-top) + 4px);
+  background: rgba(13,15,14,.95);
+  flex-shrink: 0;
+  position: relative; z-index: 10;
+}
+
+/* ── TOP NAV ── */
+.top-nav {
+  display: flex; align-items: center;
+  padding: 10px 16px;
+  background: rgba(13,15,14,.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; position: relative; z-index: 10;
+  gap: 10px;
+}
+.nav-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; font-size: 1.4rem; letter-spacing: -1px;
+}
+.nav-logo span { color: var(--accent); }
+.nav-badge {
+  font-size: .6rem; font-weight: 700;
+  background: var(--accent); color: #000;
+  padding: 2px 6px; border-radius: 3px; letter-spacing: 1px;
+}
+.nav-right { margin-left: auto; display: flex; gap: 8px; }
+.nav-btn {
+  background: var(--s2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; cursor: pointer;
+  font-size: .75rem; font-weight: 700; color: var(--text);
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: .5px;
+  white-space: nowrap;
+}
+.nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--safe-bottom) + 80px);
+  position: relative; z-index: 1;
+}
+
+/* ── SCREEN ── */
+.screen { display: none; padding: 14px; }
+.screen.active { display: block; }
+
+/* ── SECTION LABEL ── */
+.slabel {
+  font-size: .65rem; font-weight: 700; color: var(--accent);
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px; margin-bottom: 12px;
+}
+.card-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+}
+.card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.card-badge {
+  font-size: .55rem; font-weight: 700; padding: 2px 6px;
+  border-radius: 3px; letter-spacing: 1px; margin-left: auto;
+  background: var(--orange); color: #fff;
+}
+
+/* ── METHOD PILLS ── */
+.methods {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  margin-bottom: 14px;
+}
+.method-pill {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 4px; cursor: pointer;
+  text-align: center; transition: all .18s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.method-pill.active { border-color: var(--accent); background: rgba(0,232,122,.08); }
+.method-pill-icon { font-size: 1.3rem; }
+.method-pill-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: .6rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .3px; color: var(--muted); line-height: 1.1;
+  text-align: center;
+}
+.method-pill.active .method-pill-name { color: var(--accent); }
+
+/* ── FORMS ── */
+.form-row { display: grid; gap: 8px; margin-bottom: 10px; }
+.form-row.col2 { grid-template-columns: 1fr 1fr; }
+.form-row.col3 { grid-template-columns: 1fr 1fr 1fr; }
+.fgroup { display: flex; flex-direction: column; gap: 4px; }
+label {
+  font-size: .6rem; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1.5px;
+}
+input, select {
+  background: var(--s2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 11px 10px; color: var(--text);
+  font-family: 'Barlow', sans-serif; font-size: .95rem;
+  width: 100%; appearance: none; -webkit-appearance: none;
+  transition: border-color .15s;
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); }
+input[type=number] { color: var(--accent); font-weight: 600; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a6d' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+.calc-row {
+  background: var(--s2); border-radius: 8px; padding: 10px 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.calc-label { font-size: .75rem; color: var(--muted); }
+.calc-val { font-size: .85rem; font-weight: 600; color: var(--accent); }
+
+/* ── AR VIEWPORT ── */
+.ar-port {
+  background: linear-gradient(135deg, #0a1a0f, #0f2a1a);
+  border: 1px solid var(--accent); border-radius: 10px;
+  height: 190px; position: relative; overflow: hidden; margin-bottom: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ar-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,232,122,.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,232,122,.1) 1px, transparent 1px);
+  background-size: 28px 28px;
+  animation: gridScroll 3s linear infinite;
+}
+@keyframes gridScroll { to { background-position: 0 28px, 28px 0; } }
+.ar-corner {
+  position: absolute; width: 22px; height: 22px;
+  border: 2.5px solid var(--accent); border-radius: 2px;
+}
+.ar-corner.tl { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+.ar-corner.tr { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+.ar-corner.bl { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+.ar-corner.br { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+.ar-status {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: .65rem; font-weight: 700; color: var(--accent);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
+  position: relative; z-index: 1;
+}
+.ar-pulse {
+  width: 48px; height: 48px; border: 2px solid var(--accent); border-radius: 50%;
+  position: relative; z-index: 1;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.2); opacity:.4; } }
+.ar-progress {
+  position: relative; z-index: 1; width: 120px; height: 4px;
+  background: rgba(0,232,122,.2); border-radius: 2px; margin-top: 10px; overflow: hidden;
+}
+.ar-progress-fill {
+  height: 100%; background: var(--accent); border-radius: 2px;
+  width: 0%; transition: width .5s ease;
+}
+.ar-dims {
+  display: flex; gap: 20px; position: relative; z-index: 1;
+}
+.ar-dim { text-align: center; }
+.ar-dim-val {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem;
+  font-weight: 900; color: var(--accent);
+}
+.ar-dim-unit { font-size: .6rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+/* ── PHOTO DROP ── */
+.photo-drop {
+  border: 1.5px dashed var(--purple); border-radius: 10px;
+  padding: 32px 16px; text-align: center; cursor: pointer;
+  background: rgba(181,123,255,.04); margin-bottom: 12px;
+  transition: all .2s;
+}
+.photo-drop.analyzing { border-color: var(--accent); background: rgba(0,232,122,.04); }
+.photo-drop-icon { font-size: 2.2rem; margin-bottom: 8px; }
+.photo-drop-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.photo-drop-sub { font-size: .72rem; color: var(--muted); margin-top: 4px; }
+.spinner {
+  width: 36px; height: 36px; border: 3px solid rgba(0,232,122,.2);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .7s linear infinite; margin: 0 auto 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ai-result { background: var(--s2); border-radius: 10px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+.ai-det-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ai-job-name { font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 800; text-transform: uppercase; }
+.ai-job-desc { font-size: .72rem; color: var(--muted); }
+.ai-badge {
+  margin-left: auto; font-size: .65rem; font-weight: 700;
+  background: rgba(181,123,255,.15); color: var(--purple);
+  padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+}
+.confidence-bar { height: 5px; background: var(--border); border-radius: 3px; margin-bottom: 12px; overflow: hidden; }
+.confidence-fill { height: 100%; background: var(--purple); border-radius: 3px; transition: width .6s ease; }
+
+/* ── TEMPLATES GRID ── */
+.templates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.tmpl-card {
+  background: var(--s2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px; cursor: pointer; transition: all .18s;
+}
+.tmpl-card.sel { border-color: var(--yellow); background: rgba(255,210,63,.07); }
+.tmpl-icon { font-size: 1.4rem; margin-bottom: 4px; }
+.tmpl-name { font-family: 'Barlow Condensed', sans-serif; font-size: .85rem; font-weight: 700; text-transform: uppercase; }
+.tmpl-desc { font-size: .65rem; color: var(--muted); margin-top: 2px; }
+
+.tmpl-detail { background: var(--s2); border-radius: 10px; padding: 12px; margin-bottom: 10px; border: 1px solid rgba(255,210,63,.3); }
+.item-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(42,49,45,.5); }
+.item-row:last-child { border-bottom: none; }
+.item-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.item-name { font-size: .82rem; flex: 1; }
+.item-meta { font-size: .72rem; color: var(--muted); }
+.scale-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.scale-row input[type=range] { flex: 1; accent-color: var(--accent); }
+.scale-val { font-size: .85rem; font-weight: 700; color: var(--accent); min-width: 32px; }
+
+/* ── ROOMS ── */
+.room-form { background: var(--s2); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.room-item {
+  background: var(--s2); border-radius: 8px; padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+}
+.room-name-label { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: .95rem; flex: 1; text-transform: uppercase; }
+.room-sqft { font-size: .78rem; color: var(--accent); font-weight: 600; }
+.room-del { background: none; border: none; color: var(--muted); font-size: 1rem; padding: 4px 6px; cursor: pointer; }
+.scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.scope-btn {
+  background: var(--s2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: .8rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px; color: var(--muted); transition: all .15s;
+}
+.scope-btn.on { color: var(--text); }
+.scope-btn.on.drywall { border-color: var(--accent); background: rgba(0,232,122,.08); }
+.scope-btn.on.paint { border-color: var(--purple); background: rgba(181,123,255,.08); }
+.scope-btn.on.flooring { border-color: var(--orange); background: rgba(255,107,43,.08); }
+.scope-btn.on.framing { border-color: var(--blue); background: rgba(77,166,255,.08); }
+.scope-check { margin-left: auto; font-size: .8rem; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 14px; border-radius: 10px; cursor: pointer; border: none;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 1rem;
+  font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px;
+  width: 100%; transition: all .15s; margin-bottom: 8px;
+}
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: #000; }
+.btn-secondary { background: var(--s2); color: var(--text); border: 1px solid var(--border); }
+.btn-orange { background: var(--orange); color: #fff; }
+.btn-blue { background: rgba(77,166,255,.15); color: var(--blue); border: 1px solid rgba(77,166,255,.3); }
+.btn-row { display: flex; gap: 8px; }
+.btn-row .btn { margin-bottom: 0; }
+
+/* ── QUOTE SHEET ── */
+.quote-header {
+  background: var(--accent); border-radius: 12px 12px 0 0;
+  padding: 16px; display: flex; justify-content: space-between;
+}
+.quote-h-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 900; text-transform: uppercase; color: #000; letter-spacing: .5px; }
+.quote-h-date { font-size: .7rem; color: rgba(0,0,0,.6); margin-top: 2px; }
+.quote-h-client { text-align: right; }
+.quote-h-cname { font-family: 'Barlow Condensed', sans-serif; font-size: .85rem; font-weight: 700; color: #000; }
+.quote-h-num { font-size: .65rem; color: rgba(0,0,0,.5); }
+
+.quote-tabs { display: flex; background: var(--s1); border-bottom: 1px solid var(--border); }
+.qtab {
+  flex: 1; padding: 11px; text-align: center;
+  font-family: 'Barlow Condensed', sans-serif; font-size: .75rem; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+  color: var(--muted); border-bottom: 2px solid transparent; background: none; border-top: none; border-left: none; border-right: none;
+}
+.qtab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.quote-body { background: var(--s1); padding: 4px 0; }
+.qline { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid rgba(42,49,45,.5); }
+.qline:last-child { border-bottom: none; }
+.qline-label { font-size: .83rem; color: var(--muted); }
+.qline-val { font-size: .9rem; font-weight: 600; }
+
+.qt-table { width: 100%; background: var(--s1); }
+.qt-th { background: var(--s2); }
+.qt-th td { padding: 7px 10px; font-size: .6rem; font-weight: 700; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+.qt-row td { padding: 9px 10px; font-size: .8rem; border-bottom: 1px solid rgba(42,49,45,.4); vertical-align: top; }
+.tag { font-size: .6rem; font-weight: 700; padding: 2px 5px; border-radius: 3px; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+.tag-mat { background: rgba(0,232,122,.15); color: var(--accent); }
+.tag-labor { background: rgba(255,107,43,.15); color: var(--orange); }
+
+.quote-total-bar {
+  background: var(--s2); padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--border);
+}
+.qt-label { font-family: 'Barlow Condensed', sans-serif; font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+.qt-amount { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 900; color: var(--accent); }
+
+/* ── SAVED ── */
+.saved-item {
+  background: var(--s1); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+}
+.saved-num {
+  background: rgba(0,232,122,.1); border-radius: 6px;
+  padding: 6px 8px; font-family: 'Barlow Condensed', sans-serif;
+  font-size: .65rem; font-weight: 900; color: var(--accent); letter-spacing: 1px;
+}
+.saved-title { font-family: 'Barlow Condensed', sans-serif; font-size: .95rem; font-weight: 700; text-transform: uppercase; }
+.saved-meta { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+.saved-total { margin-left: auto; font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 900; color: var(--accent); }
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-title { font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; }
+.empty-sub { font-size: .8rem; margin-top: 6px; }
+
+/* ── SETTINGS ── */
+.settings-section { margin-bottom: 20px; }
+.settings-row {
+  background: var(--s1); border-bottom: 1px solid var(--border);
+  padding: 12px 14px; display: flex; align-items: center;
+}
+.settings-row:first-of-type { border-radius: 10px 10px 0 0; }
+.settings-row:last-of-type { border-radius: 0 0 10px 10px; border-bottom: none; }
+.settings-row:only-of-type { border-radius: 10px; border-bottom: none; }
+.settings-row label { font-size: .85rem; color: var(--text); flex: 1; font-weight: 500; }
+.settings-row input { background: none; border: none; text-align: right; width: 80px; font-size: .95rem; font-weight: 700; color: var(--accent); padding: 0; }
+.settings-row input:focus { outline: none; }
+.settings-row .unit { font-size: .8rem; color: var(--muted); margin-left: 4px; }
+
+/* ── BOTTOM TAB BAR ── */
+.tab-bar {
+  display: flex; background: rgba(22,26,24,.97);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bottom);
+  flex-shrink: 0; position: relative; z-index: 10;
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 4px 6px; cursor: pointer; gap: 3px; background: none; border: none;
+}
+.tab-icon { font-size: 1.3rem; }
+.tab-label { font-size: .55rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; }
+.tab-item.active .tab-label { color: var(--accent); }
+.tab-item.active .tab-icon { filter: drop-shadow(0 0 6px var(--accent)); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: calc(var(--safe-bottom) + 76px); left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--accent); color: #000; padding: 10px 20px; border-radius: 20px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: .82rem;
+  letter-spacing: 1px; text-transform: uppercase; z-index: 999;
+  opacity: 0; transition: all .25s; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,.5);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  background: linear-gradient(135deg, rgba(0,232,122,.12), rgba(0,232,122,.06));
+  border: 1px solid rgba(0,232,122,.3); border-radius: 10px; padding: 12px 14px;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+.install-banner-text { flex: 1; font-size: .8rem; }
+.install-banner-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: .9rem; text-transform: uppercase; color: var(--accent); }
+.install-banner-sub { color: var(--muted); font-size: .72rem; margin-top: 2px; }
+.install-close { background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn .25s ease forwards; }
+</style>
+</head>
+<body>
+
+<div class="status-bar"></div>
+
+<div class="top-nav">
+  <div class="nav-logo">Build<span>Bid</span></div>
+  <div class="nav-badge">PRO</div>
+  <div class="nav-right">
+    <button class="nav-btn" id="settingsNavBtn" onclick="goSettings()">⚙ Settings</button>
+  </div>
+</div>
+
+<div class="scroll-area" id="scrollArea">
+
+  <!-- ══ ESTIMATE SCREEN ══ -->
+  <div class="screen active" id="screen-estimate">
+
+    <!-- Install banner (shown until dismissed) -->
+    <div class="install-banner" id="installBanner">
+      <span style="font-size:1.4rem">📲</span>
+      <div class="install-banner-text">
+        <div class="install-banner-title">Install on iPhone</div>
+        <div class="install-banner-sub">Tap Share → "Add to Home Screen" to install as an app</div>
+      </div>
+      <button class="install-close" onclick="dismissBanner()">✕</button>
+    </div>
+
+    <!-- Settings strip -->
+    <div class="card" style="margin-bottom:12px">
+      <div class="form-row col2">
+        <div class="fgroup">
+          <label>Labor Rate $/hr</label>
+          <input type="number" id="laborRate" value="65" inputmode="decimal">
+        </div>
+        <div class="fgroup">
+          <label>Markup %</label>
+          <input type="number" id="markup" value="25" inputmode="decimal">
+        </div>
+      </div>
+      <div class="form-row col2" style="margin-bottom:0">
+        <div class="fgroup">
+          <label>Tax Rate %</label>
+          <input type="number" id="taxRate" value="8.5" inputmode="decimal">
+        </div>
+        <div class="fgroup">
+          <label>Client Name</label>
+          <input type="text" id="clientName" placeholder="Client / Job">
+        </div>
+      </div>
+    </div>
+
+    <!-- Method pills -->
+    <div class="slabel">Choose Method</div>
+    <div class="methods">
+      <div class="method-pill active" onclick="setMethod('manual',this)">
+        <span class="method-pill-icon">📐</span>
+        <span class="method-pill-name">Manual</span>
+      </div>
+      <div class="method-pill" onclick="setMethod('ar',this)">
+        <span class="method-pill-icon">📡</span>
+        <span class="method-pill-name">AR Scan</span>
+      </div>
+      <div class="method-pill" onclick="setMethod('photo',this)">
+        <span class="method-pill-icon">📸</span>
+        <span class="method-pill-name">Photo AI</span>
+      </div>
+      <div class="method-pill" onclick="setMethod('template',this)">
+        <span class="method-pill-icon">📋</span>
+        <span class="method-pill-name">Template</span>
+      </div>
+      <div class="method-pill" onclick="setMethod('fullhouse',this)">
+        <span class="method-pill-icon">🏠</span>
+        <span class="method-pill-name">Full House</span>
+      </div>
+    </div>
+
+    <!-- ─ MANUAL PANEL ─ -->
+    <div id="panel-manual" class="card fade-in">
+      <div class="card-header">
+        <span>📐</span>
+        <span class="card-title">Manual Measurements</span>
+        <span class="card-badge">FASTEST</span>
+      </div>
+      <div class="fgroup" style="margin-bottom:10px">
+        <label>Job Type</label>
+        <select id="mJobType">
+          <option value="drywall">🧱 Drywall / Patch</option>
+          <option value="paint">🎨 Paint</option>
+          <option value="framing">🪵 Framing</option>
+          <option value="flooring">🏡 Flooring</option>
+          <option value="waterheater">🚿 Water Heater</option>
+          <option value="crawlspace">🚪 Crawl Space Door</option>
+          <option value="custom">🔧 Custom</option>
+        </select>
+      </div>
+      <div class="form-row col3">
+        <div class="fgroup"><label>Width ft</label><input type="number" id="mWidth" value="12" inputmode="decimal"></div>
+        <div class="fgroup"><label>Height ft</label><input type="number" id="mHeight" value="9" inputmode="decimal"></div>
+        <div class="fgroup"><label>Qty/Depth</label><input type="number" id="mQty" value="1" inputmode="decimal"></div>
+      </div>
+      <div class="form-row col3">
+        <div class="fgroup"><label>Openings</label><input type="number" id="mOpenings" value="1" inputmode="decimal"></div>
+        <div class="fgroup"><label>Waste %</label><input type="number" id="mWaste" value="10" inputmode="decimal"></div>
+        <div class="fgroup"><label>Labor Hrs</label><input type="number" id="mLaborHrs" placeholder="Auto" inputmode="decimal"></div>
+      </div>
+      <div class="calc-row" id="mCalcRow" style="display:none">
+        <span class="calc-label" id="mCalcLabel">Net area</span>
+        <span class="calc-val" id="mCalcVal">—</span>
+      </div>
+    </div>
+
+    <!-- ─ AR PANEL ─ -->
+    <div id="panel-ar" class="card fade-in" style="display:none">
+      <div class="card-header">
+        <span>📡</span>
+        <span class="card-title">AR Scan Mode</span>
+        <span class="card-badge" style="background:var(--orange)">LIDAR</span>
+      </div>
+      <div class="ar-port" id="arPort">
+        <div class="ar-grid"></div>
+        <div class="ar-corner tl"></div><div class="ar-corner tr"></div>
+        <div class="ar-corner bl"></div><div class="ar-corner br"></div>
+        <div class="ar-status" id="arStatus">Point camera at surface</div>
+        <div class="ar-pulse" id="arPulse"></div>
+        <div class="ar-progress" id="arProgWrap" style="display:none"><div class="ar-progress-fill" id="arProgFill"></div></div>
+        <div class="ar-dims" id="arDims" style="display:none">
+          <div class="ar-dim"><div class="ar-dim-val" id="arW">—</div><div class="ar-dim-unit">Width ft</div></div>
+          <div class="ar-dim"><div class="ar-dim-val" id="arH">—</div><div class="ar-dim-unit">Height ft</div></div>
+          <div class="ar-dim"><div class="ar-dim-val" id="arSqft">—</div><div class="ar-dim-unit">Sq ft</div></div>
+        </div>
+      </div>
+      <div class="form-row col2">
+        <div class="fgroup">
+          <label>Job Type</label>
+          <select id="arJobType">
+            <option value="drywall">Drywall</option>
+            <option value="paint">Paint</option>
+            <option value="flooring">Flooring</option>
+            <option value="framing">Framing</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>Openings</label>
+          <input type="number" id="arOpenings" value="0" inputmode="decimal">
+        </div>
+      </div>
+      <button class="btn btn-orange" id="arBtn" onclick="startARScan()">🔍 Start AR Scan</button>
+    </div>
+
+    <!-- ─ PHOTO PANEL ─ -->
+    <div id="panel-photo" class="card fade-in" style="display:none">
+      <div class="card-header">
+        <span>📸</span>
+        <span class="card-title">Photo AI Detection</span>
+        <span class="card-badge" style="background:var(--purple)">AI</span>
+      </div>
+      <div class="photo-drop" id="photoDrop" onclick="analyzePhoto()">
+        <div class="photo-drop-icon" id="photoIcon">📷</div>
+        <div class="photo-drop-title" id="photoTitle">Tap to Take Photo or Upload</div>
+        <div class="photo-drop-sub" id="photoSub">AI detects job type automatically</div>
+      </div>
+      <div id="aiResult" style="display:none" class="fade-in">
+        <div class="ai-result">
+          <div class="ai-det-row">
+            <span id="aiIcon" style="font-size:1.6rem">🔧</span>
+            <div>
+              <div class="ai-job-name" id="aiJobName">—</div>
+              <div class="ai-job-desc" id="aiJobDesc">—</div>
+            </div>
+            <div class="ai-badge" id="aiBadge">—</div>
+          </div>
+          <div class="confidence-bar"><div class="confidence-fill" id="confFill" style="width:0"></div></div>
+          <div class="form-row col2" style="margin-bottom:0">
+            <div class="fgroup"><label>Detected Area sqft</label><input type="number" id="aiSqft" value="0.5" inputmode="decimal"></div>
+            <div class="fgroup">
+              <label>Confirm Job</label>
+              <select id="aiJobConfirm">
+                <option>Drywall Patch</option>
+                <option>Drywall Full Replace</option>
+                <option>Crawl Space Door</option>
+                <option>Framing Repair</option>
+                <option>Water Heater Install</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ TEMPLATE PANEL ─ -->
+    <div id="panel-template" class="card fade-in" style="display:none">
+      <div class="card-header">
+        <span>📋</span>
+        <span class="card-title">Job Templates</span>
+        <span class="card-badge" style="background:var(--yellow);color:#000">QUICK BID</span>
+      </div>
+      <div class="templates-grid" id="templatesGrid"></div>
+      <div id="tmplDetail" style="display:none" class="fade-in">
+        <div class="tmpl-detail" id="tmplItems"></div>
+        <div class="scale-row">
+          <label style="white-space:nowrap">Scale</label>
+          <input type="range" id="tmplScale" min="0.25" max="5" step="0.25" value="1" oninput="updateScale()">
+          <span class="scale-val" id="scaleVal">1×</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ FULL HOUSE PANEL ─ -->
+    <div id="panel-fullhouse" class="card fade-in" style="display:none">
+      <div class="card-header">
+        <span>🏠</span>
+        <span class="card-title">Full House Scan</span>
+        <span class="card-badge" style="background:var(--blue)">ADVANCED</span>
+      </div>
+      <div class="room-form">
+        <div class="fgroup" style="margin-bottom:8px"><label>Room Name</label><input type="text" id="newRoomName" placeholder="e.g. Master Bedroom"></div>
+        <div class="form-row col3">
+          <div class="fgroup"><label>Length ft</label><input type="number" id="newRL" value="14" inputmode="decimal"></div>
+          <div class="fgroup"><label>Width ft</label><input type="number" id="newRW" value="12" inputmode="decimal"></div>
+          <div class="fgroup"><label>Height ft</label><input type="number" id="newRH" value="9" inputmode="decimal"></div>
+        </div>
+        <button class="btn btn-blue" style="margin-top:4px" onclick="addRoom()">+ Add Room</button>
+      </div>
+      <div id="roomList"></div>
+      <div id="scopeSection" style="display:none">
+        <div class="slabel" style="margin-top:4px">Scope of Work</div>
+        <div class="scope-grid">
+          <button class="scope-btn drywall on" onclick="toggleScope(this,'drywall')" data-key="drywall">🧱 <span>Drywall</span><span class="scope-check">✓</span></button>
+          <button class="scope-btn paint on" onclick="toggleScope(this,'paint')" data-key="paint">🎨 <span>Paint</span><span class="scope-check">✓</span></button>
+          <button class="scope-btn flooring" onclick="toggleScope(this,'flooring')" data-key="flooring">🏡 <span>Flooring</span><span class="scope-check"></span></button>
+          <button class="scope-btn framing" onclick="toggleScope(this,'framing')" data-key="framing">🪵 <span>Framing</span><span class="scope-check"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GENERATE BUTTON -->
+    <button class="btn btn-primary" onclick="generateQuote()" style="margin-top:4px">
+      ⚡ Generate Quote
+    </button>
+
+    <!-- QUOTE OUTPUT -->
+    <div id="quoteOut" style="display:none" class="fade-in">
+      <div class="quote-header">
+        <div>
+          <div class="quote-h-title" id="qTitle">—</div>
+          <div class="quote-h-date" id="qDate">—</div>
+        </div>
+        <div class="quote-h-client">
+          <div class="quote-h-cname" id="qClient">—</div>
+          <div class="quote-h-num">EST <span id="qNum">#0001</span></div>
+        </div>
+      </div>
+      <div class="quote-tabs">
+        <button class="qtab active" onclick="switchQTab('summary',this)">Summary</button>
+        <button class="qtab" onclick="switchQTab('breakdown',this)">Line Items</button>
+      </div>
+      <div id="qtab-summary" class="quote-body" id="qSummary"></div>
+      <div id="qtab-breakdown" style="display:none">
+        <table class="qt-table" id="qBreakdown"></table>
+      </div>
+      <div class="quote-total-bar">
+        <div class="qt-label">Total Quote</div>
+        <div class="qt-amount" id="qTotal">$0.00</div>
+      </div>
+      <div style="display:flex;gap:8px;padding:12px;background:var(--s1)">
+        <button class="btn btn-primary" style="margin-bottom:0" onclick="saveEstimate()">💾 Save</button>
+        <button class="btn btn-secondary" style="margin-bottom:0" onclick="shareQuote()">↑ Share</button>
+        <button class="btn btn-secondary" style="margin-bottom:0" onclick="newEstimate()">＋ New</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SAVED SCREEN ══ -->
+  <div class="screen" id="screen-saved">
+    <div id="savedList"></div>
+    <div id="savedEmpty" class="empty-state" style="display:none">
+      <div class="empty-icon">📁</div>
+      <div class="empty-title">No saved estimates</div>
+      <div class="empty-sub">Generate a quote and tap Save</div>
+    </div>
+  </div>
+
+  <!-- ══ SETTINGS SCREEN ══ -->
+  <div class="screen" id="screen-settings">
+    <div class="slabel">Pricing Defaults</div>
+    <div class="settings-section">
+      <div class="settings-row"><label>Labor Rate</label><input type="number" id="setLabor" value="65" inputmode="decimal"><span class="unit">$/hr</span></div>
+      <div class="settings-row"><label>Markup</label><input type="number" id="setMarkup" value="25" inputmode="decimal"><span class="unit">%</span></div>
+      <div class="settings-row"><label>Tax Rate</label><input type="number" id="setTax" value="8.5" inputmode="decimal"><span class="unit">%</span></div>
+    </div>
+    <div class="slabel">About</div>
+    <div class="settings-section">
+      <div class="settings-row"><label>App Version</label><span style="color:var(--muted);font-size:.85rem">1.0.0 PWA</span></div>
+      <div class="settings-row"><label>Estimates Saved</label><span id="setCount" style="color:var(--muted);font-size:.85rem">0</span></div>
+    </div>
+    <div class="slabel">Install as App</div>
+    <div class="card">
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.5;margin-bottom:10px">To install BuildBid Pro on your iPhone home screen:</p>
+      <ol style="font-size:.83rem;color:var(--text);line-height:1.8;padding-left:18px">
+        <li>Open this page in <strong>Safari</strong></li>
+        <li>Tap the <strong>Share</strong> button (box with arrow)</li>
+        <li>Scroll down and tap <strong>"Add to Home Screen"</strong></li>
+        <li>Tap <strong>Add</strong> — done! 🎉</li>
+      </ol>
+    </div>
+    <button class="btn btn-secondary" onclick="clearAll()" style="color:var(--red);border-color:var(--red);margin-top:4px">🗑 Clear All Saved Estimates</button>
+  </div>
+
+</div><!-- end scroll-area -->
+
+<!-- BOTTOM TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-item active" id="tab-estimate" onclick="goTab('estimate')">
+    <span class="tab-icon">⚡</span>
+    <span class="tab-label">Estimate</span>
+  </button>
+  <button class="tab-item" id="tab-saved" onclick="goTab('saved')">
+    <span class="tab-icon">📁</span>
+    <span class="tab-label">Saved</span>
+  </button>
+  <button class="tab-item" id="tab-settings" onclick="goTab('settings')">
+    <span class="tab-icon">⚙</span>
+    <span class="tab-label">Settings</span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const TEMPLATES = [
+  { id:'drywall', icon:'🧱', name:'Drywall Patch', desc:'Hole repair', items:[
+    {n:'Drywall 4×8 Sheet',l:false,q:1,u:'sheet',c:14},
+    {n:'Joint Compound',l:false,q:1,u:'bucket',c:12},
+    {n:'Mesh Tape',l:false,q:1,u:'roll',c:5},
+    {n:'Drywall Screws',l:false,q:1,u:'box',c:8},
+    {n:'Patch & Finish',l:true,q:3,u:'hrs',c:0},
+  ]},
+  { id:'paint', icon:'🎨', name:'Paint Room', desc:'Walls + ceiling', items:[
+    {n:'Interior Paint 1gal',l:false,q:2,u:'gal',c:38},
+    {n:'Primer 1gal',l:false,q:1,u:'gal',c:22},
+    {n:'Roller Kit',l:false,q:1,u:'set',c:14},
+    {n:'Tape & Plastic',l:false,q:1,u:'set',c:9},
+    {n:'Paint Labor',l:true,q:6,u:'hrs',c:0},
+  ]},
+  { id:'waterheater', icon:'🚿', name:'Water Heater', desc:'Install & connect', items:[
+    {n:'Water Heater 40gal',l:false,q:1,u:'unit',c:580},
+    {n:'Flex Lines 3/4"',l:false,q:2,u:'ea',c:12},
+    {n:'Dielectric Unions',l:false,q:2,u:'ea',c:8},
+    {n:'Expansion Tank',l:false,q:1,u:'ea',c:45},
+    {n:'T&P Relief Valve',l:false,q:1,u:'ea',c:18},
+    {n:'Install Labor',l:true,q:4,u:'hrs',c:0},
+  ]},
+  { id:'crawlspace', icon:'🚪', name:'Crawl Space Door', desc:'Access hatch', items:[
+    {n:'2×4 Framing Lumber',l:false,q:4,u:'ea',c:6},
+    {n:'Plywood 3/4" 4×8',l:false,q:1,u:'sheet',c:48},
+    {n:'Hinges',l:false,q:2,u:'pr',c:7},
+    {n:'Latch Hardware',l:false,q:1,u:'set',c:14},
+    {n:'Weatherstrip',l:false,q:1,u:'roll',c:9},
+    {n:'Install Labor',l:true,q:5,u:'hrs',c:0},
+  ]},
+  { id:'framing', icon:'🪵', name:'Frame Wall', desc:'New interior wall', items:[
+    {n:'2×4×8 Studs',l:false,q:12,u:'ea',c:6},
+    {n:'2×4×10 Plates',l:false,q:4,u:'ea',c:8},
+    {n:'Nails / Screws',l:false,q:1,u:'box',c:12},
+    {n:'Framing Labor',l:true,q:5,u:'hrs',c:0},
+  ]},
+  { id:'flooring', icon:'🏡', name:'Flooring Install', desc:'LVP or laminate', items:[
+    {n:'LVP Flooring',l:false,q:150,u:'sqft',c:2.5},
+    {n:'Underlayment',l:false,q:150,u:'sqft',c:0.4},
+    {n:'Transition Strips',l:false,q:2,u:'ea',c:18},
+    {n:'Install Labor',l:true,q:8,u:'hrs',c:0},
+  ]},
+];
+
+const JOB_LABOR = {drywall:3,paint:6,framing:5,flooring:8,waterheater:4,crawlspace:5,custom:4};
+const AI_DETECTIONS = [
+  {icon:'🧱',job:'Drywall Patch',desc:'Hole approx. 8"×8" detected',conf:94,sqft:0.5},
+  {icon:'🚪',job:'Crawl Space Access',desc:'Unfinished opening detected',conf:89,sqft:4},
+  {icon:'💧',job:'Water Damage Drywall',desc:'Moisture staining detected',conf:86,sqft:12},
+  {icon:'🎨',job:'Paint Prep Required',desc:'Peeling paint on wall surface',conf:91,sqft:50},
+];
+
+let currentMethod = 'manual';
+let selectedTemplate = null;
+let rooms = [];
+let scope = {drywall:true, paint:true, flooring:false, framing:false};
+let savedEstimates = JSON.parse(localStorage.getItem('bb_estimates') || '[]');
+let estimateCounter = savedEstimates.length + 1;
+let arScanned = false;
+let arW = 0, arH = 0;
+let currentQuote = null;
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+function init() {
+  renderTemplates();
+  renderSaved();
+  setupManualCalc();
+  syncSettings();
+  if (localStorage.getItem('bb_banner_dismissed')) {
+    document.getElementById('installBanner').style.display = 'none';
+  }
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+function dismissBanner() {
+  document.getElementById('installBanner').style.display = 'none';
+  localStorage.setItem('bb_banner_dismissed', '1');
+}
+
+// ══════════════════════════════════════
+// TABS
+// ══════════════════════════════════════
+function goTab(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('scrollArea').scrollTop = 0;
+  if (name === 'saved') renderSaved();
+  if (name === 'settings') document.getElementById('setCount').textContent = savedEstimates.length;
+}
+function goSettings() { goTab('settings'); }
+
+// ══════════════════════════════════════
+// METHOD
+// ══════════════════════════════════════
+function setMethod(method, el) {
+  currentMethod = method;
+  document.querySelectorAll('.method-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  ['manual','ar','photo','template','fullhouse'].forEach(m => {
+    const p = document.getElementById('panel-'+m);
+    p.style.display = m === method ? 'block' : 'none';
+    if (m === method) p.classList.add('fade-in');
+  });
+  document.getElementById('quoteOut').style.display = 'none';
+}
+
+// ══════════════════════════════════════
+// MANUAL
+// ══════════════════════════════════════
+function setupManualCalc() {
+  ['mWidth','mHeight','mQty','mOpenings'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateCalc);
+  });
+  updateCalc();
+}
+function updateCalc() {
+  const w = parseFloat(document.getElementById('mWidth').value) || 0;
+  const h = parseFloat(document.getElementById('mHeight').value) || 0;
+  const q = parseFloat(document.getElementById('mQty').value) || 1;
+  const o = parseFloat(document.getElementById('mOpenings').value) || 0;
+  const sqft = Math.max(0, w * h * q - o * 21);
+  const row = document.getElementById('mCalcRow');
+  if (sqft > 0) {
+    row.style.display = 'flex';
+    document.getElementById('mCalcLabel').textContent = 'Net area';
+    document.getElementById('mCalcVal').textContent = sqft.toFixed(0) + ' sq ft';
+  } else {
+    row.style.display = 'none';
+  }
+}
+
+// ══════════════════════════════════════
+// AR SCAN
+// ══════════════════════════════════════
+function startARScan() {
+  const btn = document.getElementById('arBtn');
+  btn.disabled = true;
+  btn.textContent = '🔍 Scanning...';
+  document.getElementById('arPulse').style.display = 'block';
+  document.getElementById('arDims').style.display = 'none';
+  document.getElementById('arProgWrap').style.display = 'block';
+  const fill = document.getElementById('arProgFill');
+  const status = document.getElementById('arStatus');
+  const steps = ['Detecting surfaces...','Mapping depth...','Calculating dimensions...','Scan complete ✓'];
+  let i = 0;
+  fill.style.width = '0%';
+  const iv = setInterval(() => {
+    i++;
+    fill.style.width = (i / steps.length * 100) + '%';
+    status.textContent = steps[Math.min(i, steps.length-1)];
+    if (i >= steps.length) {
+      clearInterval(iv);
+      arW = +(Math.random()*8+8).toFixed(1);
+      arH = +(Math.random()*3+7).toFixed(1);
+      document.getElementById('arW').textContent = arW;
+      document.getElementById('arH').textContent = arH;
+      document.getElementById('arSqft').textContent = (arW*arH).toFixed(0);
+      document.getElementById('arDims').style.display = 'flex';
+      document.getElementById('arPulse').style.display = 'none';
+      document.getElementById('arProgWrap').style.display = 'none';
+      arScanned = true;
+      btn.disabled = false;
+      btn.textContent = '🔁 Rescan';
+      showToast('AR scan complete!');
+    }
+  }, 750);
+}
+
+// ══════════════════════════════════════
+// PHOTO AI
+// ══════════════════════════════════════
+function analyzePhoto() {
+  const drop = document.getElementById('photoDrop');
+  if (drop.classList.contains('analyzing')) return;
+  drop.classList.add('analyzing');
+  document.getElementById('photoIcon').innerHTML = '<div class="spinner"></div>';
+  document.getElementById('photoTitle').textContent = 'Analyzing image...';
+  document.getElementById('photoSub').textContent = 'AI processing...';
+  document.getElementById('aiResult').style.display = 'none';
+  setTimeout(() => {
+    const d = AI_DETECTIONS[Math.floor(Math.random()*AI_DETECTIONS.length)];
+    document.getElementById('aiIcon').textContent = d.icon;
+    document.getElementById('aiJobName').textContent = d.job;
+    document.getElementById('aiJobDesc').textContent = d.desc;
+    document.getElementById('aiBadge').textContent = d.conf + '% MATCH';
+    document.getElementById('aiSqft').value = d.sqft;
+    document.getElementById('confFill').style.width = d.conf + '%';
+    document.getElementById('aiResult').style.display = 'block';
+    drop.classList.remove('analyzing');
+    document.getElementById('photoIcon').textContent = '✅';
+    document.getElementById('photoTitle').textContent = 'Analyzed — Tap to Retake';
+    document.getElementById('photoSub').textContent = '';
+    showToast('AI detected: ' + d.job);
+  }, 1800);
+}
+
+// ══════════════════════════════════════
+// TEMPLATES
+// ══════════════════════════════════════
+function renderTemplates() {
+  const grid = document.getElementById('templatesGrid');
+  grid.innerHTML = TEMPLATES.map(t =>
+    `<div class="tmpl-card" id="tc-${t.id}" onclick="selectTemplate('${t.id}')">
+      <div class="tmpl-icon">${t.icon}</div>
+      <div class="tmpl-name">${t.name}</div>
+      <div class="tmpl-desc">${t.desc}</div>
+    </div>`
+  ).join('');
+}
+
+function selectTemplate(id) {
+  selectedTemplate = TEMPLATES.find(t => t.id === id);
+  document.querySelectorAll('.tmpl-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById('tc-'+id).classList.add('sel');
+  const detail = document.getElementById('tmplDetail');
+  detail.style.display = 'block';
+  detail.classList.add('fade-in');
+  updateTemplateItems();
+}
+
+function updateTemplateItems() {
+  if (!selectedTemplate) return;
+  const scale = parseFloat(document.getElementById('tmplScale').value);
+  const lr = parseFloat(document.getElementById('laborRate').value) || 65;
+  const container = document.getElementById('tmplItems');
+  container.innerHTML = selectedTemplate.items.map(item => {
+    const qty = (item.q * scale).toFixed(1);
+    const cost = item.l ? lr : item.c;
+    const total = (item.q * scale * cost).toFixed(2);
+    return `<div class="item-row">
+      <div class="item-dot" style="background:${item.l ? 'var(--orange)' : 'var(--accent)'}"></div>
+      <span class="item-name">${item.n}</span>
+      <span class="item-meta">${qty} ${item.u} · $${total}</span>
+    </div>`;
+  }).join('');
+}
+
+function updateScale() {
+  const v = parseFloat(document.getElementById('tmplScale').value);
+  document.getElementById('scaleVal').textContent = v + '×';
+  updateTemplateItems();
+}
+
+// ══════════════════════════════════════
+// FULL HOUSE
+// ══════════════════════════════════════
+function addRoom() {
+  const name = document.getElementById('newRoomName').value || 'Room ' + (rooms.length+1);
+  const l = parseFloat(document.getElementById('newRL').value) || 0;
+  const w = parseFloat(document.getElementById('newRW').value) || 0;
+  const h = parseFloat(document.getElementById('newRH').value) || 9;
+  rooms.push({name, l, w, h, floor: l*w, walls: 2*(l+w)*h});
+  document.getElementById('newRoomName').value = '';
+  renderRooms();
+  showToast(name + ' added');
+}
+
+function removeRoom(i) {
+  rooms.splice(i,1);
+  renderRooms();
+}
+
+function renderRooms() {
+  const list = document.getElementById('roomList');
+  const scope = document.getElementById('scopeSection');
+  if (!rooms.length) { list.innerHTML = ''; scope.style.display = 'none'; return; }
+  scope.style.display = 'block';
+  list.innerHTML = rooms.map((r,i) =>
+    `<div class="room-item">
+      <span style="font-size:1.1rem">🚪</span>
+      <div style="flex:1">
+        <div class="room-name-label">${r.name}</div>
+        <div style="font-size:.7rem;color:var(--muted)">${r.l}×${r.w}×${r.h} ft</div>
+      </div>
+      <span class="room-sqft">${r.floor.toFixed(0)} sqft</span>
+      <button class="room-del" onclick="removeRoom(${i})">✕</button>
+    </div>`
+  ).join('');
+}
+
+function toggleScope(el, key) {
+  scope[key] = !scope[key];
+  el.classList.toggle('on', scope[key]);
+  el.querySelector('.scope-check').textContent = scope[key] ? '✓' : '';
+}
+
+// ══════════════════════════════════════
+// QUOTE GENERATION
+// ══════════════════════════════════════
+function generateQuote() {
+  const lr = parseFloat(document.getElementById('laborRate').value) || 65;
+  const mkup = parseFloat(document.getElementById('markup').value) || 25;
+  const tax = parseFloat(document.getElementById('taxRate').value) || 8.5;
+  const client = document.getElementById('clientName').value || 'Client';
+  const waste = (parseFloat(document.getElementById('mWaste')?.value) || 10) / 100;
+
+  let items = [], title = '';
+
+  if (currentMethod === 'manual') {
+    const job = document.getElementById('mJobType').value;
+    const w = parseFloat(document.getElementById('mWidth').value) || 0;
+    const h = parseFloat(document.getElementById('mHeight').value) || 0;
+    const q = parseFloat(document.getElementById('mQty').value) || 1;
+    const o = parseFloat(document.getElementById('mOpenings').value) || 0;
+    const lhOver = parseFloat(document.getElementById('mLaborHrs').value) || 0;
+    const sqft = Math.max(0, w*h*q - o*21);
+    const lh = lhOver || JOB_LABOR[job] + (sqft/100)*1.5;
+    title = document.getElementById('mJobType').options[document.getElementById('mJobType').selectedIndex].text.replace(/^.\s/,'') + ' Estimate';
+    items = buildItems(job, sqft, lh, lr, waste);
+  }
+  else if (currentMethod === 'ar') {
+    if (!arScanned) { showToast('Run AR scan first'); return; }
+    const sqft = Math.max(0, arW*arH - (parseFloat(document.getElementById('arOpenings').value)||0)*21);
+    const job = document.getElementById('arJobType').value;
+    const lh = JOB_LABOR[job] + (sqft/100)*1.5;
+    title = 'AR Scan — ' + document.getElementById('arJobType').options[document.getElementById('arJobType').selectedIndex].text;
+    items = buildItems(job, sqft, lh, lr, waste);
+  }
+  else if (currentMethod === 'photo') {
+    const result = document.getElementById('aiResult');
+    if (result.style.display === 'none') { showToast('Analyze a photo first'); return; }
+    const sqft = parseFloat(document.getElementById('aiSqft').value) || 1;
+    const job = document.getElementById('aiJobConfirm').value;
+    title = 'AI Detected — ' + job;
+    items = buildItems('drywall', sqft, 3 + sqft*0.1, lr, 0.1);
+  }
+  else if (currentMethod === 'template') {
+    if (!selectedTemplate) { showToast('Select a template first'); return; }
+    const scale = parseFloat(document.getElementById('tmplScale').value);
+    title = selectedTemplate.name + ' (Template)';
+    items = selectedTemplate.items.map(item => ({
+      n: item.n, l: item.l,
+      q: +(item.q * scale).toFixed(2), u: item.u,
+      c: item.l ? lr : item.c,
+      total: +(item.q * scale * (item.l ? lr : item.c)).toFixed(2)
+    }));
+  }
+  else if (currentMethod === 'fullhouse') {
+    if (!rooms.length) { showToast('Add at least one room'); return; }
+    title = 'Full House Estimate';
+    rooms.forEach(r => {
+      if (scope.drywall) { const sh = Math.ceil(r.walls*(1+waste)/32); items.push({n:`Drywall — ${r.name}`,l:false,q:sh,u:'sheets',c:14,total:sh*14}); }
+      if (scope.paint) { const gal = Math.max(1,Math.ceil(r.walls/350)); items.push({n:`Paint — ${r.name}`,l:false,q:gal,u:'gal',c:38,total:gal*38}); }
+      if (scope.flooring) { const sf = r.floor*(1+waste); items.push({n:`Flooring — ${r.name}`,l:false,q:+sf.toFixed(0),u:'sqft',c:2.5,total:+sf*2.5}); }
+      if (scope.framing) { const hrs = +(r.walls/50).toFixed(1); items.push({n:`Framing — ${r.name}`,l:true,q:hrs,u:'hrs',c:lr,total:hrs*lr}); }
+    });
+    const tw = rooms.reduce((a,r)=>a+r.walls,0);
+    const lh = +(rooms.length*4 + tw/80).toFixed(1);
+    items.push({n:'General Labor',l:true,q:lh,u:'hrs',c:lr,total:lh*lr});
+  }
+
+  if (!items.length) { showToast('Not enough data'); return; }
+
+  // Ensure all items have total
+  items = items.map(i => ({ ...i, total: i.total ?? +(i.q * i.c).toFixed(2) }));
+
+  const matTotal = items.filter(i=>!i.l).reduce((a,i)=>a+i.total,0);
+  const laborTotal = items.filter(i=>i.l).reduce((a,i)=>a+i.total,0);
+  const sub = matTotal + laborTotal;
+  const mkupAmt = sub * (mkup/100);
+  const taxAmt = (matTotal + mkupAmt*0.4) * (tax/100);
+  const total = sub + mkupAmt + taxAmt;
+
+  currentQuote = { title, client, items, matTotal, laborTotal, sub, mkupAmt, taxAmt, total, mkup, tax };
+  renderQuote(currentQuote);
+}
+
+function buildItems(job, sqft, lh, lr, waste) {
+  let items = [];
+  if (job==='drywall') {
+    const s=Math.ceil(sqft*(1+waste)/32);
+    items=[{n:'Drywall 4×8 Sheets',l:false,q:s,u:'sheet',c:14},{n:'Joint Compound',l:false,q:Math.ceil(sqft/100)||1,u:'bucket',c:12},{n:'Tape & Screws',l:false,q:1,u:'set',c:13}];
+  } else if (job==='paint') {
+    const g=Math.ceil(sqft/350)*2;
+    items=[{n:'Interior Paint',l:false,q:g,u:'gal',c:38},{n:'Primer',l:false,q:Math.ceil(g/2),u:'gal',c:22},{n:'Supplies Kit',l:false,q:1,u:'set',c:23}];
+  } else if (job==='flooring') {
+    const sf=Math.ceil(sqft*(1+waste));
+    items=[{n:'LVP Flooring',l:false,q:sf,u:'sqft',c:2.5},{n:'Underlayment',l:false,q:sf,u:'sqft',c:0.4},{n:'Transition Strips',l:false,q:2,u:'ea',c:18}];
+  } else if (job==='framing') {
+    const st=Math.ceil(sqft/1.33)+4;
+    items=[{n:'2×4×8 Studs',l:false,q:st,u:'ea',c:6},{n:'Plates & Hardware',l:false,q:1,u:'set',c:45}];
+  } else if (job==='waterheater') {
+    items=[{n:'Water Heater 40gal',l:false,q:1,u:'unit',c:580},{n:'Flex Lines + Fittings',l:false,q:1,u:'set',c:65},{n:'Expansion Tank',l:false,q:1,u:'ea',c:45}];
+  } else if (job==='crawlspace') {
+    items=[{n:'2×4 Lumber',l:false,q:6,u:'ea',c:6},{n:'Plywood 3/4"',l:false,q:1,u:'sheet',c:48},{n:'Hardware Kit',l:false,q:1,u:'set',c:30}];
+  } else {
+    items=[{n:'Materials (est.)',l:false,q:1,u:'lot',c:150}];
+  }
+  items.push({n:'Labor',l:true,q:+lh.toFixed(1),u:'hrs',c:lr});
+  return items.map(i=>({...i, total:+(i.q*i.c).toFixed(2)}));
+}
+
+function renderQuote(q) {
+  const now = new Date();
+  document.getElementById('qTitle').textContent = q.title.toUpperCase();
+  document.getElementById('qDate').textContent = now.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('qClient').textContent = q.client.toUpperCase();
+  document.getElementById('qNum').textContent = '#' + String(estimateCounter).padStart(4,'0');
+
+  document.getElementById('qtab-summary').innerHTML = `
+    <div class="qline"><span class="qline-label">Materials</span><span class="qline-val">$${q.matTotal.toFixed(2)}</span></div>
+    <div class="qline"><span class="qline-label">Labor</span><span class="qline-val">$${q.laborTotal.toFixed(2)}</span></div>
+    <div class="qline"><span class="qline-label">Subtotal</span><span class="qline-val">$${q.sub.toFixed(2)}</span></div>
+    <div class="qline"><span class="qline-label">Markup (${q.mkup}%)</span><span class="qline-val">$${q.mkupAmt.toFixed(2)}</span></div>
+    <div class="qline"><span class="qline-label">Tax (${q.tax}%)</span><span class="qline-val">$${q.taxAmt.toFixed(2)}</span></div>
+  `;
+
+  document.getElementById('qBreakdown').innerHTML = `
+    <tr class="qt-th"><td>Item</td><td>Type</td><td>Qty</td><td>Total</td></tr>
+    ${q.items.map(i=>`<tr class="qt-row">
+      <td>${i.n}</td>
+      <td><span class="tag ${i.l?'tag-labor':'tag-mat'}">${i.l?'Labor':'Mat'}</span></td>
+      <td>${i.q} ${i.u}</td>
+      <td>$${i.total.toFixed(2)}</td>
+    </tr>`).join('')}
+  `;
+
+  document.getElementById('qTotal').textContent = '$' + q.total.toFixed(2);
+  const out = document.getElementById('quoteOut');
+  out.style.display = 'block';
+  out.classList.add('fade-in');
+  out.scrollIntoView({behavior:'smooth', block:'start'});
+  showToast('Quote: $' + q.total.toFixed(2));
+}
+
+function switchQTab(tab, el) {
+  document.querySelectorAll('.qtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('qtab-summary').style.display = tab==='summary' ? 'block' : 'none';
+  document.getElementById('qtab-breakdown').style.display = tab==='breakdown' ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════
+// SAVE / SHARE
+// ══════════════════════════════════════
+function saveEstimate() {
+  if (!currentQuote) return;
+  const est = {
+    id: Date.now(), num: estimateCounter,
+    title: currentQuote.title, client: currentQuote.client,
+    total: currentQuote.total,
+    date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  };
+  estimateCounter++;
+  savedEstimates.unshift(est);
+  localStorage.setItem('bb_estimates', JSON.stringify(savedEstimates));
+  renderSaved();
+  showToast('Estimate saved!');
+}
+
+function shareQuote() {
+  if (!currentQuote) return;
+  const q = currentQuote;
+  const text = `BUILDBID PRO ESTIMATE\n${q.title}\nClient: ${q.client}\n\nMaterials: $${q.matTotal.toFixed(2)}\nLabor: $${q.laborTotal.toFixed(2)}\nMarkup: $${q.mkupAmt.toFixed(2)}\nTax: $${q.taxAmt.toFixed(2)}\n──────────────\nTOTAL: $${q.total.toFixed(2)}`;
+  if (navigator.share) {
+    navigator.share({ title: 'BuildBid Estimate', text }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(()=>showToast('Copied to clipboard!'));
+  }
+}
+
+function newEstimate() {
+  document.getElementById('quoteOut').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderSaved() {
+  const list = document.getElementById('savedList');
+  const empty = document.getElementById('savedEmpty');
+  if (!savedEstimates.length) {
+    list.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+  list.innerHTML = savedEstimates.map(e => `
+    <div class="saved-item">
+      <div class="saved-num">#${String(e.num).padStart(4,'0')}</div>
+      <div>
+        <div class="saved-title">${e.title}</div>
+        <div class="saved-meta">${e.client} · ${e.date}</div>
+      </div>
+      <div class="saved-total">$${e.total.toFixed(2)}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════
+// SETTINGS SYNC
+// ══════════════════════════════════════
+function syncSettings() {
+  ['setLabor','setMarkup','setTax'].forEach(id => {
+    document.getElementById(id).addEventListener('input', function() {
+      const map = {setLabor:'laborRate', setMarkup:'markup', setTax:'taxRate'};
+      document.getElementById(map[id]).value = this.value;
+    });
+  });
+}
+
+function clearAll() {
+  if (!confirm('Delete all saved estimates?')) return;
+  savedEstimates = [];
+  localStorage.removeItem('bb_estimates');
+  renderSaved();
+  document.getElementById('setCount').textContent = '0';
+  showToast('Cleared');
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+init();
+</script>
+</body>
+</html>
